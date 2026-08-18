@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel Administrador — Medición de Gobernanza GAD Oruro</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+
+  <!-- ══ LOGIN OVERLAY ══ -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">🏛️</div>
+        <h1 class="login-title">Panel Administrador</h1>
+        <p class="login-sub">GAD Oruro — Medición de Gobernanza</p>
+      </div>
+
+      <form id="loginForm" novalidate autocomplete="off">
+        <div class="login-field">
+          <label class="login-label" for="adminUser">Usuario</label>
+          <div class="login-input-wrap">
+            <span class="login-icon">👤</span>
+            <input type="text" id="adminUser" class="login-input" placeholder="admin" autocomplete="username" maxlength="60"/>
+          </div>
+        </div>
+        <div class="login-field">
+          <label class="login-label" for="adminPass">Contraseña</label>
+          <div class="login-input-wrap">
+            <span class="login-icon">🔒</span>
+            <input type="password" id="adminPass" class="login-input" placeholder="••••••••" autocomplete="current-password" maxlength="60"/>
+            <button type="button" class="toggle-pass" id="togglePass" title="Mostrar/ocultar">👁</button>
+          </div>
+        </div>
+
+        <div class="login-error hidden" id="loginError">
+          ⚠️ Usuario o contraseña incorrectos
+        </div>
+
+        <!-- Bloqueo temporal por intentos -->
+        <div class="login-block hidden" id="loginBlock">
+          🔐 Acceso bloqueado temporalmente por múltiples intentos fallidos.
+          <span id="blockCountdown">Espere 60s</span>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span id="loginBtnText">Ingresar al Panel</span>
+        </button>
+      </form>
+
+      <a href="index.html" class="back-link">← Volver a la encuesta</a>
+    </div>
+  </div>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="dashboard hidden" id="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sb-icon">⚖️</div>
+        <div class="sb-texts">
+          <span class="sb-title">GAD Oruro</span>
+          <span class="sb-sub">Panel Admin</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-section="resumen" id="nav-resumen">
+          <span class="nav-icon">📊</span><span>Resumen</span>
+        </a>
+        <a href="#" class="nav-item" data-section="respuestas" id="nav-respuestas">
+          <span class="nav-icon">📋</span><span>Respuestas</span>
+        </a>
+        <a href="#" class="nav-item" data-section="secretarias" id="nav-secretarias">
+          <span class="nav-icon">🏛️</span><span>Por Secretaría</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">🚪 Cerrar sesión</button>
+        <a href="index.html" class="back-survey-link">↩ Ver encuesta</a>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="dash-main">
+
+      <!-- Header -->
+      <div class="dash-header">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="dash-title-group">
+          <h2 class="dash-title" id="dashSectionTitle">Resumen General</h2>
+          <p class="dash-sub">Datos en tiempo real desde Supabase</p>
+        </div>
+        <div class="dash-actions">
+          <div class="realtime-indicator" title="Conexión Realtime">
+            <span class="realtime-dot" id="realtimeDot"></span>
+            <span class="realtime-label">En vivo</span>
+          </div>
+          <button class="btn-refresh" id="refreshBtn" title="Actualizar datos">🔄 Actualizar</button>
+          <button class="btn-export" id="exportBtn" title="Exportar CSV">📥 Exportar CSV</button>
+        </div>
+      </div>
+
+      <!-- Banner de estado DB -->
+      <div class="db-banner hidden" id="dbBanner">
+        <span class="banner-icon"></span>
+        <div class="banner-body">
+          <strong class="banner-title"></strong>
+          <p class="banner-text"></p>
+        </div>
+        <a href="supabase_schema.sql" class="banner-link" target="_blank">Ver SQL →</a>
+      </div>
+
+      <!-- ── SECCIÓN: RESUMEN ── -->
+      <section class="dash-section active" id="section-resumen">
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-total">
+            <div class="kpi-icon">📋</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Total respuestas</span>
+              <span class="kpi-value" id="kpiTotal">—</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-high">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Gobernanza Alta</span>
+              <span class="kpi-value" id="kpiHigh">—</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-mid">
+            <div class="kpi-icon">⚡</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Gobernanza Media</span>
+              <span class="kpi-value" id="kpiMid">—</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-low">
+            <div class="kpi-icon">⚠️</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Gobernanza Baja</span>
+              <span class="kpi-value" id="kpiLow">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Promedio por dimensión -->
+        <div class="admin-card">
+          <h3 class="admin-card-title">Promedio por Dimensión</h3>
+          <div class="dim-avg-grid" id="dimAvgGrid">
+            <div class="dim-avg-item" id="avgDim0">
+              <span class="dim-avg-label">Transparencia</span>
+              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar0" style="width:0%"></div></div>
+              <span class="dim-avg-score" id="avgScore0">—</span>
+            </div>
+            <div class="dim-avg-item" id="avgDim1">
+              <span class="dim-avg-label">Rendición de cuentas</span>
+              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar1" style="width:0%"></div></div>
+              <span class="dim-avg-score" id="avgScore1">—</span>
+            </div>
+            <div class="dim-avg-item" id="avgDim2">
+              <span class="dim-avg-label">Participación ciudadana</span>
+              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar2" style="width:0%"></div></div>
+              <span class="dim-avg-score" id="avgScore2">—</span>
+            </div>
+            <div class="dim-avg-item" id="avgDim3">
+              <span class="dim-avg-label">Planificación</span>
+              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar3" style="width:0%"></div></div>
+              <span class="dim-avg-score" id="avgScore3">—</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── SECCIÓN: RESPUESTAS ── -->
+      <section class="dash-section" id="section-respuestas">
+
+        <!-- Filtros -->
+        <div class="filter-bar admin-card">
+          <div class="filter-group filter-group-sec">
+            <label class="filter-label">Filtrar por secretaría</label>
+            <input type="hidden" id="filterSec" value="">
+            <div class="custom-select" id="customAdminSecSelect">
+              <div class="custom-select-trigger filter-select">
+                <span class="custom-select-text" id="adminSecText">Todas las secretarías</span>
+                <span class="select-arrow"><i class="fa-solid fa-chevron-down"></i></span>
+              </div>
+              <div class="custom-select-dropdown" id="adminSecDropdown">
+                <div class="custom-option" data-value="">Todas las secretarías</div>
+                <div class="custom-option" data-value="Secretaría General">Secretaría General</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Administración y Finanzas Públicas">Sec. Dpt. Administración y Finanzas Públicas</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Planificación del Desarrollo">Sec. Dpt. Planificación del Desarrollo</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Asuntos Jurídicos">Sec. Dpt. Asuntos Jurídicos</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Desarrollo Productivo e Industria">Sec. Dpt. Desarrollo Productivo e Industria</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Cultura y Turismo">Sec. Dpt. Cultura y Turismo</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Minería, Metalurgia y Recursos Energéticos">Sec. Dpt. Minería, Metalurgia y Recursos Energéticos</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Desarrollo Social y Seguridad Alimentaria">Sec. Dpt. Desarrollo Social y Seguridad Alimentaria</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Obras Públicas">Sec. Dpt. Obras Públicas</div>
+                <div class="custom-option" data-value="Secretaría Departamental de Medio Ambiente, Agua y Madre Tierra">Sec. Dpt. Medio Ambiente, Agua y Madre Tierra</div>
+              </div>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="filterNivel">Nivel de gobernanza</label>
+            <select id="filterNivel" class="filter-select">
+              <option value="">Todos los niveles</option>
+              <option value="Alta">Alta</option>
+              <option value="Media">Media</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="filterSearch">Buscar nombre</label>
+            <input type="text" id="filterSearch" class="filter-input" placeholder="Nombre del participante…"/>
+          </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="admin-card table-card">
+          <div class="table-meta">
+            <span id="tableCount" class="table-count">— registros</span>
+          </div>
+          <div class="table-wrap">
+            <table class="resp-table" id="respTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Secretaría</th>
+                  <th>Cargo</th>
+                  <th>Puntaje</th>
+                  <th>Nivel</th>
+                  <th>Fecha</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="respTableBody">
+                <tr><td colspan="8" class="table-loading">Cargando datos…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN: POR SECRETARÍA ── -->
+      <section class="dash-section" id="section-secretarias">
+        <div class="admin-card">
+          <h3 class="admin-card-title">Participación por Secretaría</h3>
+          <div id="secBars" class="sec-bars-container">
+            <p class="loading-msg">Cargando…</p>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3 class="admin-card-title">Promedio de Gobernanza por Secretaría</h3>
+          <div id="secAvg" class="sec-bars-container">
+            <p class="loading-msg">Cargando…</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Realtime Toast -->
+  <div class="realtime-toast hidden" id="realtimeToast">
+    🔔 <strong>Nueva respuesta recibida</strong> — Tabla actualizada en tiempo real
+  </div>
+
+  <!-- ══ PRINT MODAL ══ -->
+  <div class="print-modal hidden" id="printModal">
+    <div class="print-modal-content">
+      <button class="close-print-btn" id="closePrintBtn" title="Cerrar">✕</button>
+      
+      <div class="print-area" id="printArea">
+        <div class="print-header">
+          <img src="logo.png" class="print-logo" alt="Logo GADOR">
+          <div class="print-header-text">
+            <h1 class="print-title">Medición de <span>Gobernanza</span></h1>
+            <p class="print-sub">Cuadro No. 7 — Aplicable a GAD · GAR · GAM · GAIOC</p>
+          </div>
+        </div>
+        
+        <div class="print-user">
+          <div class="print-user-header">
+            <h2 class="print-user-title">Resultados de Gobernanza</h2>
+            <div class="print-user-timestamp" id="printUserTime">—</div>
+          </div>
+          <p class="print-user-details" id="printUserDetails">—</p>
+        </div>
+
+        <div class="print-score-card">
+          <div class="score-ring-container">
+            <svg class="score-ring" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#9c0720"/>
+                  <stop offset="100%" stop-color="#ffb843"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="80" cy="80" r="70"/>
+              <circle class="ring-fill" id="printRingFill" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+            </svg>
+            <div class="score-center">
+              <span class="score-value" id="printScoreValue">0</span>
+              <span class="score-max">/ 36 pt.</span>
+            </div>
+          </div>
+          <div class="score-level-badge" id="printScoreBadge">—</div>
+          <p class="score-description" id="printScoreDesc">—</p>
+        </div>
+
+        <div class="print-interp-card">
+          <h3 class="interp-title">MATRIZ DE INTERPRETACIÓN INSTITUCIONAL</h3>
+          <div class="interp-row" id="print-interp-low">
+            <div class="interp-range">12 – 20</div>
+            <div class="interp-level">GOBERNANZA BAJA</div>
+            <div class="interp-check" id="print-check-low"></div>
+          </div>
+          <div class="interp-row" id="print-interp-mid">
+            <div class="interp-range">21 – 28</div>
+            <div class="interp-level">GOBERNANZA MEDIA</div>
+            <div class="interp-check" id="print-check-mid"></div>
+          </div>
+          <div class="interp-row" id="print-interp-high">
+            <div class="interp-range">29 – 36</div>
+            <div class="interp-level">GOBERNANZA ALTA</div>
+            <div class="interp-check" id="print-check-high"></div>
+          </div>
+        </div>
+
+        <div class="print-answers">
+          <h3 class="interp-title" style="margin-bottom:8px; font-size:12px;">DETALLE DE RESPUESTAS</h3>
+          <table class="print-answers-table">
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Dimensión / Pregunta</th>
+                <th>Respuesta</th>
+              </tr>
+            </thead>
+            <tbody id="printAnswersBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="print-actions">
+        <button class="btn-export" onclick="window.print()" style="width:100%; padding: 14px; font-size: 16px;">🖨️ Imprimir PDF (1 Hoja)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase SDK & PDF Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

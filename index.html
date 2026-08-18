@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medición de Gobernanza — GAD Oruro</title>
+  <meta name="description" content="Instrumento oficial para medir el nivel de gobernanza institucional — Gobierno Autónomo Departamental de Oruro." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- FontAwesome for Epic Professional Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Official Texture Background -->
+  <div class="institutional-bg"></div>
+
+  <!-- ══ HERO ══ -->
+  <header class="hero-header">
+    <div class="institution-badge">
+      <div class="badge-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+      <div class="badge-text">
+        <span class="badge-label">Gobierno Autónomo Departamental de Oruro</span>
+        <span class="badge-sub">Instrumento de Evaluación Institucional</span>
+      </div>
+    </div>
+    <h1 class="hero-title">Medición de <span class="title-highlight">Gobernanza</span></h1>
+    <p class="hero-subtitle">Cuadro No. 7 — Aplicable a GAD · GAR · GAM · GAIOC</p>
+  </header>
+
+  <!-- Step tracker (Moved out of hero for cleaner flow) -->
+  <div class="step-tracker">
+    <div class="step active" id="step-dot-1">
+      <div class="step-circle">1</div>
+      <span class="step-name">Registro</span>
+    </div>
+    <div class="step-line" id="step-line-1"></div>
+    <div class="step" id="step-dot-2">
+      <div class="step-circle">2</div>
+      <span class="step-name">Encuesta</span>
+    </div>
+    <div class="step-line" id="step-line-2"></div>
+    <div class="step" id="step-dot-3">
+      <div class="step-circle">3</div>
+      <span class="step-name">Finalizado</span>
+    </div>
+  </div>
+
+  <main class="main-container">
+
+    <!-- ══════════════════════════════════════
+         PASO 1 — REGISTRO
+    ══════════════════════════════════════ -->
+    <section class="registro-section" id="registroSection">
+
+      <div class="registro-card solid-card">
+        <div class="card-icon-header">
+          <div class="icon-circle crimson"><i class="fa-solid fa-user-shield"></i></div>
+          <div class="card-title-group">
+            <h2 class="section-title">Datos del Participante</h2>
+            <p class="section-sub">Complete su información antes de iniciar la encuesta oficial.</p>
+          </div>
+        </div>
+
+        <form id="registroForm" novalidate>
+          <div class="form-grid">
+
+            <!-- Nombre -->
+            <div class="field-group full-width">
+              <label class="field-label" for="inputNombre">
+                <span class="field-required">*</span> Nombre completo
+              </label>
+              <div class="input-wrapper">
+                <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+                <input
+                  type="text"
+                  id="inputNombre"
+                  class="field-input"
+                  placeholder="Ej. Juan Carlos Mamani Flores"
+                  maxlength="120"
+                  autocomplete="name"
+                />
+              </div>
+              <span class="field-error" id="errorNombre"></span>
+            </div>
+
+            <!-- Secretaría -->
+            <div class="field-group full-width">
+              <label class="field-label" id="secretariaLabel">
+                <span class="field-required">*</span> Secretaría Departamental
+              </label>
+              <div class="input-wrapper custom-select-wrapper">
+                <span class="input-icon"><i class="fa-solid fa-building-columns"></i></span>
+                <input type="hidden" id="selectSecretaria" value="">
+                
+                <div class="custom-select" id="customSecretariaSelect">
+                  <div class="custom-select-trigger field-input">
+                    <span class="custom-select-text" id="customSelectText">— Seleccione su secretaría —</span>
+                  </div>
+                  
+                  <div class="custom-select-dropdown" id="customSelectDropdown">
+                    <div class="custom-option" data-value="">— Seleccione su secretaría —</div>
+                    <div class="custom-option" data-value="Secretaría General">Secretaría General</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Administración y Finanzas Públicas">Secretaría Departamental de Administración y Finanzas Públicas</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Planificación del Desarrollo">Secretaría Departamental de Planificación del Desarrollo</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Asuntos Jurídicos">Secretaría Departamental de Asuntos Jurídicos</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Desarrollo Productivo e Industria">Secretaría Departamental de Desarrollo Productivo e Industria</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Cultura y Turismo">Secretaría Departamental de Cultura y Turismo</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Minería, Metalurgia y Recursos Energéticos">Secretaría Departamental de Minería, Metalurgia y Recursos Energéticos</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Desarrollo Social y Seguridad Alimentaria">Secretaría Departamental de Desarrollo Social y Seguridad Alimentaria</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Obras Públicas">Secretaría Departamental de Obras Públicas</div>
+                    <div class="custom-option" data-value="Secretaría Departamental de Medio Ambiente, Agua y Madre Tierra">Secretaría Departamental de Medio Ambiente, Agua y Madre Tierra</div>
+                  </div>
+                </div>
+                
+                <span class="select-arrow" id="customSelectArrow"><i class="fa-solid fa-chevron-down"></i></span>
+              </div>
+              <span class="field-error" id="errorSecretaria"></span>
+            </div>
+
+            <!-- Cargo (opcional) -->
+            <div class="field-group full-width">
+              <label class="field-label" for="inputCargo">
+                Cargo / Puesto <span class="optional-label">(opcional)</span>
+              </label>
+              <div class="input-wrapper">
+                <span class="input-icon"><i class="fa-solid fa-briefcase"></i></span>
+                <input
+                  type="text"
+                  id="inputCargo"
+                  class="field-input"
+                  placeholder="Ej. Técnico Administrativo"
+                  maxlength="100"
+                />
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Alerta de error Supabase -->
+          <div class="db-error-msg hidden" id="dbErrorMsg">
+            <i class="fa-solid fa-triangle-exclamation"></i> No se pudo conectar a la base de datos. Puede continuar offline.
+          </div>
+
+          <div class="registro-submit">
+            <button type="submit" class="submit-btn" id="registroBtn">
+              <span class="btn-icon"><i class="fa-solid fa-clipboard-check"></i></span>
+              <span id="registroBtnText">Comenzar Encuesta</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Info sobre la encuesta -->
+      <div class="info-cards">
+        <div class="info-card solid-card">
+          <div class="info-icon"><i class="fa-solid fa-chart-pie"></i></div>
+          <div class="info-text">
+            <strong>12 Preguntas</strong>
+            <span>distribuidas en 4 dimensiones clave</span>
+          </div>
+        </div>
+        <div class="info-card solid-card">
+          <div class="info-icon"><i class="fa-solid fa-stopwatch"></i></div>
+          <div class="info-text">
+            <strong>5 min</strong>
+            <span>tiempo estimado de respuesta</span>
+          </div>
+        </div>
+        <div class="info-card solid-card">
+          <div class="info-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="info-text">
+            <strong>Confidencial</strong>
+            <span>sus datos están protegidos</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         PASO 2 — ENCUESTA
+    ══════════════════════════════════════ -->
+    <section class="encuesta-section hidden" id="encuestaSection">
+
+      <!-- Banner del participante -->
+      <div class="participante-banner solid-card" id="participanteBanner">
+        <div class="p-avatar" id="pAvatar"><i class="fa-solid fa-user"></i></div>
+        <div class="p-info">
+          <span class="p-name" id="pName">—</span>
+          <span class="p-sec" id="pSec">—</span>
+        </div>
+        <button type="button" class="p-change-btn" id="pChangeBtn" title="Cambiar participante">
+          <i class="fa-solid fa-pen-to-square"></i> Cambiar
+        </button>
+      </div>
+
+      <!-- Instrucciones -->
+      <div class="instruction-card solid-card">
+        <div class="card-icon-header">
+          <div class="icon-circle crimson"><i class="fa-solid fa-list-check"></i></div>
+          <div class="card-title-group">
+            <h2 class="section-title">Instrucciones</h2>
+            <p class="section-sub">Lea cada pregunta y seleccione la opción correspondiente</p>
+          </div>
+        </div>
+        <div class="instruction-body">
+          <p>Para cada pregunta seleccione <strong>una sola opción</strong>, de acuerdo con la frecuencia con la que ocurre la situación en su institución.</p>
+        </div>
+        <div class="scale-table">
+          <div class="scale-item scale-1">
+            <div class="scale-num">1</div>
+            <div class="scale-label">Nunca</div>
+            <div class="scale-desc">La situación no se realiza en la institución</div>
+          </div>
+          <div class="scale-item scale-2">
+            <div class="scale-num">2</div>
+            <div class="scale-label">A veces</div>
+            <div class="scale-desc">La situación se realiza de manera ocasional</div>
+          </div>
+          <div class="scale-item scale-3">
+            <div class="scale-num">3</div>
+            <div class="scale-label">Siempre</div>
+            <div class="scale-desc">La situación se realiza de manera permanente</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-container solid-card" id="progressContainer">
+        <div class="progress-info">
+          <span class="progress-label">Progreso de Evaluación</span>
+          <span class="progress-count" id="progressCount">0 / 12 preguntas completadas</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="dimension-dots">
+          <span class="dim-dot active" data-dim="0">Transparencia</span>
+          <span class="dim-dot" data-dim="1">Rendición de cuentas</span>
+          <span class="dim-dot" data-dim="2">Participación ciudadana</span>
+          <span class="dim-dot" data-dim="3">Planificación</span>
+        </div>
+      </div>
+
+      <!-- FORMULARIO -->
+      <form id="surveyForm" novalidate>
+
+        <!-- DIM 1 -->
+        <section class="dimension-section" data-dimension="0">
+          <div class="dimension-header">
+            <div class="dimension-number">01</div>
+            <h2 class="dimension-title">Transparencia</h2>
+            <p class="dimension-desc">Acceso y disponibilidad de información pública</p>
+            <div class="dimension-score-badge" id="score-dim-0">— pts</div>
+          </div>
+          <div class="questions-grid">
+            <div class="question-card" id="q1-card">
+              <div class="q-header"><span class="q-number">P1</span><h3 class="q-indicator-label">Acceso a información</h3></div>
+              <p class="q-text">¿La institución pone a disposición del público información sobre su presupuesto y actividades?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q1" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q1" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q1" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q2-card">
+              <div class="q-header"><span class="q-number">P2</span><h3 class="q-indicator-label">Actualización / Datos Abiertos</h3></div>
+              <p class="q-text">¿La institución carga la información al sistema de Transparencia Institucional?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q2" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q2" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q2" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q3-card">
+              <div class="q-header"><span class="q-number">P3</span><h3 class="q-indicator-label">Disponibilidad de información</h3></div>
+              <p class="q-text">¿Los ciudadanos pueden acceder fácilmente a información sobre proyectos institucionales?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q3" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q3" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q3" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIM 2 -->
+        <section class="dimension-section" data-dimension="1">
+          <div class="dimension-header">
+            <div class="dimension-number">02</div>
+            <h2 class="dimension-title">Rendición de Cuentas</h2>
+            <p class="dimension-desc">Informes, decisiones y compromisos institucionales</p>
+            <div class="dimension-score-badge" id="score-dim-1">— pts</div>
+          </div>
+          <div class="questions-grid">
+            <div class="question-card" id="q4-card">
+              <div class="q-header"><span class="q-number">P4</span><h3 class="q-indicator-label">Informes públicos</h3></div>
+              <p class="q-text">¿La institución presenta informes públicos sobre su gestión en el sistema SITPRECO?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q4" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q4" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q4" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q5-card">
+              <div class="q-header"><span class="q-number">P5</span><h3 class="q-indicator-label">Explicación de decisiones</h3></div>
+              <p class="q-text">¿Las autoridades explican públicamente las decisiones que toman?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q5" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q5" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q5" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q6-card">
+              <div class="q-header"><span class="q-number">P6</span><h3 class="q-indicator-label">Cumplimiento</h3></div>
+              <p class="q-text">¿La institución cumple los compromisos anunciados a la población?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q6" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q6" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q6" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIM 3 -->
+        <section class="dimension-section" data-dimension="2">
+          <div class="dimension-header">
+            <div class="dimension-number">03</div>
+            <h2 class="dimension-title">Participación Ciudadana</h2>
+            <p class="dimension-desc">Espacios y mecanismos de participación de la sociedad</p>
+            <div class="dimension-score-badge" id="score-dim-2">— pts</div>
+          </div>
+          <div class="questions-grid">
+            <div class="question-card" id="q7-card">
+              <div class="q-header"><span class="q-number">P7</span><h3 class="q-indicator-label">Espacios de participación</h3></div>
+              <p class="q-text">¿La institución genera espacios para que los ciudadanos participen en decisiones públicas?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q7" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q7" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q7" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q8-card">
+              <div class="q-header"><span class="q-number">P8</span><h3 class="q-indicator-label">Participación social</h3></div>
+              <p class="q-text">¿Los ciudadanos participan en reuniones o consultas institucionales?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q8" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q8" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q8" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q9-card">
+              <div class="q-header"><span class="q-number">P9</span><h3 class="q-indicator-label">Influencia ciudadana</h3></div>
+              <p class="q-text">¿El Control Social participa activamente fomentando la transparencia?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q9" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q9" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q9" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIM 4 -->
+        <section class="dimension-section" data-dimension="3">
+          <div class="dimension-header">
+            <div class="dimension-number">04</div>
+            <h2 class="dimension-title">Planificación</h2>
+            <p class="dimension-desc">Cumplimiento, organización y seguimiento institucional</p>
+            <div class="dimension-score-badge" id="score-dim-3">— pts</div>
+          </div>
+          <div class="questions-grid">
+            <div class="question-card" id="q10-card">
+              <div class="q-header"><span class="q-number">P10</span><h3 class="q-indicator-label">Cumplimiento de objetivos</h3></div>
+              <p class="q-text">¿Se cumplen los objetivos y las metas establecidas en los planes territoriales?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q10" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q10" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q10" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q11-card">
+              <div class="q-header"><span class="q-number">P11</span><h3 class="q-indicator-label">Organización de programas</h3></div>
+              <p class="q-text">¿Los programas y proyectos institucionales siguen una planificación definida?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q11" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q11" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q11" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+            <div class="question-card" id="q12-card">
+              <div class="q-header"><span class="q-number">P12</span><h3 class="q-indicator-label">Seguimiento y evaluación</h3></div>
+              <p class="q-text">¿Se realiza seguimiento y evaluación a los proyectos o programas?</p>
+              <div class="options-row" role="radiogroup">
+                <label class="option-btn"><input type="radio" name="q12" value="1"/><span class="opt-num">1</span><span class="opt-label">Nunca</span></label>
+                <label class="option-btn"><input type="radio" name="q12" value="2"/><span class="opt-num">2</span><span class="opt-label">A veces</span></label>
+                <label class="option-btn"><input type="radio" name="q12" value="3"/><span class="opt-num">3</span><span class="opt-label">Siempre</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="submit-zone">
+          <p class="submit-note" id="submitNote">Complete todas las preguntas para finalizar</p>
+          <button type="submit" class="submit-btn" id="submitBtn" disabled>
+            <span class="btn-icon"><i class="fa-solid fa-paper-plane"></i></span>
+            <span id="submitBtnText">Finalizar Evaluación</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         PASO 3 — GRACIAS
+    ══════════════════════════════════════ -->
+    <section class="results-section hidden" id="resultsSection">
+      <div class="solid-card success-card">
+        <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h2 class="results-title">¡Evaluación completada con éxito!</h2>
+        <p class="results-sub">Sus respuestas han sido registradas confidencialmente en nuestra base de datos. Los resultados serán analizados por la administración. Ya puede cerrar esta ventana de forma segura.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+      <span>© 2026 — Gobierno Autónomo Departamental de Oruro</span>
+      <span class="footer-divider">|</span>
+      <span>Instrumento de Medición de Gobernanza — Cuadro No. 7</span>
+    </div>
+  </footer>
+
+  <!-- Admin float link -->
+  <a href="admin.html" class="admin-float-link" title="Panel Administrador">
+    <i class="fa-solid fa-shield-halved"></i>
+  </a>
+
+  <!-- Supabase SDK (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
