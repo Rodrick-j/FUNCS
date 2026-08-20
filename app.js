@@ -51,6 +51,8 @@
 
   function setStep(n) {
     state.currentStep = n;
+    // Lock/unlock body scroll
+    document.body.classList.toggle('registro-view', n === 1);
     // Secciones
     $('registroSection').classList.toggle('hidden',  n !== 1);
     $('encuestaSection').classList.toggle('hidden',  n !== 2);
@@ -187,9 +189,11 @@
     let valid = true;
     const nombre     = $('inputNombre').value.trim();
     const secretaria = $('selectSecretaria').value;
+    const cargo      = $('inputCargo').value.trim();
 
-    if (!nombre || nombre.length < 3) {
-      showFieldError('errorNombre', 'Por favor ingrese su nombre completo');
+    const nameWords = nombre.split(/\s+/);
+    if (!nombre || nombre.length < 5 || nameWords.length < 2) {
+      showFieldError('errorNombre', 'Por favor ingrese su nombre y apellido reales completos');
       $('inputNombre').classList.add('input-error');
       valid = false;
     } else {
@@ -204,6 +208,15 @@
     } else {
       clearFieldError('errorSecretaria');
       $('selectSecretaria').classList.remove('input-error');
+    }
+
+    if (!cargo || cargo.length < 3) {
+      showFieldError('errorCargo', 'El cargo es obligatorio y debe ser real');
+      $('inputCargo').classList.add('input-error');
+      valid = false;
+    } else {
+      clearFieldError('errorCargo');
+      $('inputCargo').classList.remove('input-error');
     }
 
     return valid;
@@ -385,12 +398,18 @@
         const { error } = await supabaseClient.from('respuestas').insert([payload]);
         if (error) throw error;
         console.log('✅ Respuestas guardadas');
+        localStorage.setItem('encuesta_completada', 'true');
+        document.cookie = "enc_completada=true; max-age=31536000; path=/";
       } catch (err) {
         console.error('Error guardando respuestas:', err);
       }
     }
 
     setStep(3);
+    
+    setTimeout(() => {
+      window.location.reload();
+    }, 6000);
   }
 
   // ── Reset ──────────────────────────────────
@@ -469,13 +488,43 @@
 
   // ── INIT ───────────────────────────────────
   function init() {
+    // Mortal Security Block
+    if (localStorage.getItem('encuesta_completada') === 'true' || document.cookie.includes('enc_completada=true')) {
+      const registroForm = document.getElementById('registroForm');
+      if (registroForm) {
+        registroForm.innerHTML = `
+          <div style="text-align:center; padding: 40px 20px;">
+            <div style="width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, var(--crimson-500), var(--crimson-700)); color: white; display:flex; align-items:center; justify-content:center; font-size: 30px; margin: 0 auto 24px; box-shadow: 0 10px 20px rgba(185,28,44,0.3);">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 style="font-family:'Playfair Display',serif; color:var(--crimson-800); font-size:26px; margin-bottom:12px; font-weight:800;">Participación Registrada</h2>
+            <p style="color:var(--text-secondary); font-size:15px; line-height:1.6;">Agradecemos su tiempo. Su evaluación ya ha sido enviada con éxito desde este dispositivo. Por motivos de seguridad implacable y confidencialidad, el acceso ha sido bloqueado para envíos múltiples.</p>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    // Lock scroll on initial registration view
+    document.body.classList.add('registro-view');
     initParticles();
     initSupabase();
+
+
     initCustomSelect();
     initRegistroForm();
     initChangeParticipant();
     registerRadioListeners();
     initDimensionTabs();
+
+    // Force uppercase and no numbers on text inputs
+    const inputNombre = $('inputNombre');
+    const inputCargo = $('inputCargo');
+    const filterInput = (e) => {
+      e.target.value = e.target.value.replace(/[0-9]/g, '').toUpperCase();
+    };
+    if (inputNombre) inputNombre.addEventListener('input', filterInput);
+    if (inputCargo) inputCargo.addEventListener('input', filterInput);
 
     // Submit encuesta
     const form = $('surveyForm');

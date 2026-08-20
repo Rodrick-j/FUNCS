@@ -6,7 +6,9 @@
   <title>Panel Administrador — Medición de Gobernanza GAD Oruro</title>
   <meta name="robots" content="noindex, nofollow"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <link rel="stylesheet" href="admin.css"/>
 </head>
 <body>
@@ -15,25 +17,21 @@
   <div class="login-overlay" id="loginOverlay">
     <div class="login-card">
       <div class="login-logo">
-        <div class="login-logo-icon">🏛️</div>
         <h1 class="login-title">Panel Administrador</h1>
         <p class="login-sub">GAD Oruro — Medición de Gobernanza</p>
       </div>
 
       <form id="loginForm" novalidate autocomplete="off">
         <div class="login-field">
-          <label class="login-label" for="adminUser">Usuario</label>
+          <label class="login-label" for="adminUser">USUARIO</label>
           <div class="login-input-wrap">
-            <span class="login-icon">👤</span>
-            <input type="text" id="adminUser" class="login-input" placeholder="admin" autocomplete="username" maxlength="60"/>
+            <input type="text" id="adminUser" class="login-input" placeholder="administración" autocomplete="username" maxlength="60"/>
           </div>
         </div>
         <div class="login-field">
-          <label class="login-label" for="adminPass">Contraseña</label>
+          <label class="login-label" for="adminPass">CONTRASEÑA</label>
           <div class="login-input-wrap">
-            <span class="login-icon">🔒</span>
             <input type="password" id="adminPass" class="login-input" placeholder="••••••••" autocomplete="current-password" maxlength="60"/>
-            <button type="button" class="toggle-pass" id="togglePass" title="Mostrar/ocultar">👁</button>
           </div>
         </div>
 
@@ -62,28 +60,29 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-logo">
-        <div class="sb-icon">⚖️</div>
+        <div class="sb-icon" style="width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05);"><img src="logo.png" alt="Logo" style="width: 36px; height: 36px; object-fit: contain;"></div>
         <div class="sb-texts">
           <span class="sb-title">GAD Oruro</span>
-          <span class="sb-sub">Panel Admin</span>
+          <span class="sb-sub">Panel Administrador</span>
         </div>
       </div>
 
       <nav class="sidebar-nav">
+        <span class="nav-section-label">Principal</span>
         <a href="#" class="nav-item active" data-section="resumen" id="nav-resumen">
-          <span class="nav-icon">📊</span><span>Resumen</span>
+          <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span><span>Resumen General</span>
         </a>
         <a href="#" class="nav-item" data-section="respuestas" id="nav-respuestas">
-          <span class="nav-icon">📋</span><span>Respuestas</span>
+          <span class="nav-icon"><i class="fa-solid fa-table-list"></i></span><span>Respuestas</span>
         </a>
         <a href="#" class="nav-item" data-section="secretarias" id="nav-secretarias">
-          <span class="nav-icon">🏛️</span><span>Por Secretaría</span>
+          <span class="nav-icon"><i class="fa-solid fa-building-columns"></i></span><span>Por Secretaría</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="logout-btn" id="logoutBtn">🚪 Cerrar sesión</button>
-        <a href="index.html" class="back-survey-link">↩ Ver encuesta</a>
+        <button class="logout-btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button>
+        <a href="index.html" class="back-survey-link"><i class="fa-solid fa-arrow-left"></i> Ver encuesta</a>
       </div>
     </aside>
 
@@ -92,7 +91,7 @@
 
       <!-- Header -->
       <div class="dash-header">
-        <button class="menu-toggle" id="menuToggle">☰</button>
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
         <div class="dash-title-group">
           <h2 class="dash-title" id="dashSectionTitle">Resumen General</h2>
           <p class="dash-sub">Datos en tiempo real desde Supabase</p>
@@ -117,66 +116,91 @@
         <a href="supabase_schema.sql" class="banner-link" target="_blank">Ver SQL →</a>
       </div>
 
-      <!-- ── SECCIÓN: RESUMEN ── -->
+      <!-- ── SECCIÓN: RESUMEN ÉPICO ── -->
       <section class="dash-section active" id="section-resumen">
 
-        <!-- KPI Cards -->
-        <div class="kpi-grid">
-          <div class="kpi-card kpi-total">
-            <div class="kpi-icon">📋</div>
-            <div class="kpi-info">
-              <span class="kpi-label">Total respuestas</span>
-              <span class="kpi-value" id="kpiTotal">—</span>
+        <!-- Fila superior: KPIs Dinámicos -->
+        <div class="epic-kpi-grid">
+          <div class="epic-card kpi-total-epic">
+            <div class="kpi-epic-icon"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="kpi-epic-content">
+              <span class="kpi-epic-title">Total Respuestas</span>
+              <span class="kpi-epic-value" id="kpiTotal">0</span>
             </div>
+            <div class="kpi-epic-bg-glow"></div>
           </div>
-          <div class="kpi-card kpi-high">
-            <div class="kpi-icon">✅</div>
-            <div class="kpi-info">
-              <span class="kpi-label">Gobernanza Alta</span>
-              <span class="kpi-value" id="kpiHigh">—</span>
+          <div class="epic-card kpi-high-epic">
+            <div class="kpi-epic-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="kpi-epic-content">
+              <span class="kpi-epic-title">Gobernanza Alta</span>
+              <span class="kpi-epic-value" id="kpiHigh">0</span>
             </div>
+            <div class="kpi-epic-bg-glow"></div>
           </div>
-          <div class="kpi-card kpi-mid">
-            <div class="kpi-icon">⚡</div>
-            <div class="kpi-info">
-              <span class="kpi-label">Gobernanza Media</span>
-              <span class="kpi-value" id="kpiMid">—</span>
+          <div class="epic-card kpi-mid-epic">
+            <div class="kpi-epic-icon"><i class="fa-solid fa-bolt"></i></div>
+            <div class="kpi-epic-content">
+              <span class="kpi-epic-title">Gobernanza Media</span>
+              <span class="kpi-epic-value" id="kpiMid">0</span>
             </div>
+            <div class="kpi-epic-bg-glow"></div>
           </div>
-          <div class="kpi-card kpi-low">
-            <div class="kpi-icon">⚠️</div>
-            <div class="kpi-info">
-              <span class="kpi-label">Gobernanza Baja</span>
-              <span class="kpi-value" id="kpiLow">—</span>
+          <div class="epic-card kpi-low-epic">
+            <div class="kpi-epic-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="kpi-epic-content">
+              <span class="kpi-epic-title">Gobernanza Baja</span>
+              <span class="kpi-epic-value" id="kpiLow">0</span>
             </div>
+            <div class="kpi-epic-bg-glow"></div>
           </div>
         </div>
 
-        <!-- Promedio por dimensión -->
-        <div class="admin-card">
-          <h3 class="admin-card-title">Promedio por Dimensión</h3>
-          <div class="dim-avg-grid" id="dimAvgGrid">
-            <div class="dim-avg-item" id="avgDim0">
-              <span class="dim-avg-label">Transparencia</span>
-              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar0" style="width:0%"></div></div>
-              <span class="dim-avg-score" id="avgScore0">—</span>
-            </div>
-            <div class="dim-avg-item" id="avgDim1">
-              <span class="dim-avg-label">Rendición de cuentas</span>
-              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar1" style="width:0%"></div></div>
-              <span class="dim-avg-score" id="avgScore1">—</span>
-            </div>
-            <div class="dim-avg-item" id="avgDim2">
-              <span class="dim-avg-label">Participación ciudadana</span>
-              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar2" style="width:0%"></div></div>
-              <span class="dim-avg-score" id="avgScore2">—</span>
-            </div>
-            <div class="dim-avg-item" id="avgDim3">
-              <span class="dim-avg-label">Planificación</span>
-              <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar3" style="width:0%"></div></div>
-              <span class="dim-avg-score" id="avgScore3">—</span>
+        <!-- Fila inferior: Gráficos y Promedios -->
+        <div class="epic-charts-grid">
+          
+          <!-- Gráfico de Dona -->
+          <div class="epic-card chart-card">
+            <h3 class="epic-card-title"><i class="fa-solid fa-chart-pie"></i> Distribución de Niveles</h3>
+            <div class="chart-container">
+              <canvas id="gobernanzaChart"></canvas>
             </div>
           </div>
+
+          <!-- Promedio por dimensión (Barras animadas) -->
+          <div class="epic-card bars-card">
+            <h3 class="epic-card-title"><i class="fa-solid fa-chart-bar"></i> Promedio por Dimensión</h3>
+            <div class="dim-avg-grid" id="dimAvgGrid">
+              <div class="dim-avg-item" id="avgDim0">
+                <div class="dim-avg-header">
+                  <span class="dim-avg-label">Transparencia</span>
+                  <span class="dim-avg-score" id="avgScore0">0%</span>
+                </div>
+                <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar0" style="width:0%"></div></div>
+              </div>
+              <div class="dim-avg-item" id="avgDim1">
+                <div class="dim-avg-header">
+                  <span class="dim-avg-label">Rendición de cuentas</span>
+                  <span class="dim-avg-score" id="avgScore1">0%</span>
+                </div>
+                <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar1" style="width:0%"></div></div>
+              </div>
+              <div class="dim-avg-item" id="avgDim2">
+                <div class="dim-avg-header">
+                  <span class="dim-avg-label">Participación ciudadana</span>
+                  <span class="dim-avg-score" id="avgScore2">0%</span>
+                </div>
+                <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar2" style="width:0%"></div></div>
+              </div>
+              <div class="dim-avg-item" id="avgDim3">
+                <div class="dim-avg-header">
+                  <span class="dim-avg-label">Planificación</span>
+                  <span class="dim-avg-score" id="avgScore3">0%</span>
+                </div>
+                <div class="dim-avg-bar-track"><div class="dim-avg-bar" id="avgBar3" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+
         </div>
 
       </section>
@@ -360,10 +384,11 @@
     </div>
   </div>
 
-  <!-- Supabase SDK & PDF Libraries -->
+  <!-- Supabase SDK, PDF & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

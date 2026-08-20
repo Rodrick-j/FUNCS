@@ -40,17 +40,59 @@ CREATE TABLE IF NOT EXISTS respuestas (
   created_at        TIMESTAMPTZ DEFAULT now()
 );
 
+-- 3. Tabla de respuestas Cuadro 25 (Educación)
+CREATE TABLE IF NOT EXISTS respuestas_educacion (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  registro_id       UUID REFERENCES registros(id) ON DELETE CASCADE,
+  q1  SMALLINT CHECK (q1  BETWEEN 1 AND 3),
+  q2  SMALLINT CHECK (q2  BETWEEN 1 AND 3),
+  created_at        TIMESTAMPTZ DEFAULT now()
+);
+
+-- 4. Tabla de respuestas Cuadro 29 (Deportes)
+CREATE TABLE IF NOT EXISTS respuestas_deportes (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  registro_id       UUID REFERENCES registros(id) ON DELETE CASCADE,
+  q1  SMALLINT CHECK (q1  BETWEEN 1 AND 3),
+  q2  SMALLINT CHECK (q2  BETWEEN 1 AND 3),
+  q3  SMALLINT CHECK (q3  BETWEEN 1 AND 3),
+  q4  SMALLINT CHECK (q4  BETWEEN 1 AND 3),
+  created_at        TIMESTAMPTZ DEFAULT now()
+);
+
+-- 5. Tabla de respuestas Cuadro 39 (Cultura)
+CREATE TABLE IF NOT EXISTS respuestas_cultura (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  registro_id       UUID REFERENCES registros(id) ON DELETE CASCADE,
+  saberes_texto     TEXT,
+  saberes_pot       TEXT CHECK (saberes_pot IN ('Bajo','Medio','Alto')),
+  costumbres_texto  TEXT,
+  costumbres_pot    TEXT CHECK (costumbres_pot IN ('Bajo','Medio','Alto')),
+  created_at        TIMESTAMPTZ DEFAULT now()
+);
+
 -- =============================================
 -- ROW LEVEL SECURITY (RLS)
 -- =============================================
 ALTER TABLE registros  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE respuestas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE respuestas_educacion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE respuestas_deportes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE respuestas_cultura ENABLE ROW LEVEL SECURITY;
 
 -- Eliminar políticas previas si existen (evita el error 42710)
 DROP POLICY IF EXISTS anon_insert_registros  ON registros;
 DROP POLICY IF EXISTS anon_insert_respuestas ON respuestas;
 DROP POLICY IF EXISTS auth_select_registros  ON registros;
 DROP POLICY IF EXISTS auth_select_respuestas ON respuestas;
+DROP POLICY IF EXISTS anon_delete_respuestas ON respuestas;
+
+DROP POLICY IF EXISTS anon_insert_educacion ON respuestas_educacion;
+DROP POLICY IF EXISTS anon_insert_deportes ON respuestas_deportes;
+DROP POLICY IF EXISTS anon_insert_cultura ON respuestas_cultura;
+DROP POLICY IF EXISTS auth_select_educacion ON respuestas_educacion;
+DROP POLICY IF EXISTS auth_select_deportes ON respuestas_deportes;
+DROP POLICY IF EXISTS auth_select_cultura ON respuestas_cultura;
 
 -- Cualquier persona puede insertar (encuesta pública)
 CREATE POLICY anon_insert_registros
@@ -61,6 +103,15 @@ CREATE POLICY anon_insert_respuestas
   ON respuestas FOR INSERT
   WITH CHECK (true);
 
+CREATE POLICY anon_insert_educacion ON respuestas_educacion FOR INSERT WITH CHECK (true);
+CREATE POLICY anon_insert_deportes ON respuestas_deportes FOR INSERT WITH CHECK (true);
+CREATE POLICY anon_insert_cultura ON respuestas_cultura FOR INSERT WITH CHECK (true);
+
+-- Política para permitir eliminar registros desde el panel admin
+CREATE POLICY anon_delete_respuestas
+  ON respuestas FOR DELETE
+  USING (true);
+
 -- Solo usuarios autenticados pueden leer
 CREATE POLICY auth_select_registros
   ON registros FOR SELECT
@@ -70,16 +121,50 @@ CREATE POLICY auth_select_respuestas
   ON respuestas FOR SELECT
   USING (auth.role() = 'authenticated');
 
+CREATE POLICY auth_select_educacion ON respuestas_educacion FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY auth_select_deportes ON respuestas_deportes FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY auth_select_cultura ON respuestas_cultura FOR SELECT USING (auth.role() = 'authenticated');
+
 -- =============================================
 -- HABILITAR REALTIME
 -- =============================================
-ALTER PUBLICATION supabase_realtime ADD TABLE respuestas;
-ALTER PUBLICATION supabase_realtime ADD TABLE registros;
+-- Envolvemos en un bloque DO para que no falle si la tabla ya está en la publicación (Error 42710)
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE respuestas;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE registros;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE respuestas_educacion;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE respuestas_deportes;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE respuestas_cultura;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
 
 -- =============================================
 -- Vista para el panel admin (JOIN de tablas)
 -- =============================================
-CREATE OR REPLACE VIEW vista_resultados AS
+DROP VIEW IF EXISTS vista_resultados;
+
+CREATE VIEW vista_resultados AS
   SELECT
     r.id,
     reg.nombre,
@@ -95,6 +180,23 @@ CREATE OR REPLACE VIEW vista_resultados AS
   FROM respuestas r
   JOIN registros reg ON reg.id = r.registro_id
   ORDER BY r.created_at DESC;
+
+-- =============================================
+-- FUNCIÓN RPC PARA ELIMINAR REGISTROS
+-- =============================================
+-- Esta función tiene privilegios de administrador (SECURITY DEFINER)
+-- y permite eliminar limpiamente el registro y su respuesta asociada.
+CREATE OR REPLACE FUNCTION delete_respuesta_admin(p_id UUID)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  -- Borramos el "registro" padre. 
+  -- Como las respuestas tienen ON DELETE CASCADE, también se borrará la respuesta automáticamente.
+  DELETE FROM registros WHERE id = (SELECT registro_id FROM respuestas WHERE id = p_id);
+END;
+$$;
 
 -- =============================================
 -- ⚠️ ADVERTENCIA DE SEGURIDAD (VERCEL DEPLOY)

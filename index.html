@@ -19,12 +19,8 @@
 
   <!-- ══ HERO ══ -->
   <header class="hero-header">
-    <div class="institution-badge">
-      <div class="badge-icon"><i class="fa-solid fa-scale-balanced"></i></div>
-      <div class="badge-text">
-        <span class="badge-label">Gobierno Autónomo Departamental de Oruro</span>
-        <span class="badge-sub">Instrumento de Evaluación Institucional</span>
-      </div>
+    <div style="text-align: center; margin-bottom: 24px;">
+      <img src="logo.png" alt="GAD Oruro Logo" style="width: 250px; height: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));">
     </div>
     <h1 class="hero-title">Medición de <span class="title-highlight">Gobernanza</span></h1>
     <p class="hero-subtitle">Cuadro No. 7 — Aplicable a GAD · GAR · GAM · GAIOC</p>
@@ -123,7 +119,7 @@
             <!-- Cargo (opcional) -->
             <div class="field-group full-width">
               <label class="field-label" for="inputCargo">
-                Cargo / Puesto <span class="optional-label">(opcional)</span>
+                <span class="required-star">*</span> Cargo / Puesto
               </label>
               <div class="input-wrapper">
                 <span class="input-icon"><i class="fa-solid fa-briefcase"></i></span>
@@ -135,6 +131,7 @@
                   maxlength="100"
                 />
               </div>
+              <span class="field-error" id="errorCargo"></span>
             </div>
 
           </div>
@@ -435,10 +432,7 @@
     </div>
   </footer>
 
-  <!-- Admin float link -->
-  <a href="admin.html" class="admin-float-link" title="Panel Administrador">
-    <i class="fa-solid fa-shield-halved"></i>
-  </a>
+
 
   <!-- Supabase SDK (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
