@@ -326,12 +326,12 @@
         '<td><strong>' + escapeHtml(r.nombre || '—') + '</strong></td>' +
         '<td title="' + escapeHtml(r.secretaria || '') + '">' + escapeHtml(secShort) + '</td>' +
         '<td>' + escapeHtml(r.cargo || '—') + '</td>' +
-        '<td><strong style="color:var(--crimson)">' + (r.puntaje_total || '—') + '</strong></td>' +
+        '<td><strong style="color:var(--crimson-600)">' + (r.puntaje_total || '—') + '</strong></td>' +
         '<td><span class="' + nivelClass + '">' + (r.nivel_gobernanza || '—') + '</span></td>' +
         '<td>' + fecha + '</td>' +
         '<td style="display:flex; gap:8px;">' +
-          '<button class="btn-pdf" onclick="downloadPDF(' + i + ')" title="Descargar PDF" style="cursor:pointer; background:var(--crimson); color:white; border:none; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">📄 PDF</button>' +
-          '<button class="btn-delete" onclick="deleteRecord(\'' + r.id + '\')" title="Eliminar Registro" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--danger); border:1px solid rgba(239,68,68,0.3); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold; transition:all 0.2s;">🗑️</button>' +
+          '<button class="btn-pdf" onclick="downloadPDF(' + i + ')" title="Descargar PDF" style="cursor:pointer; background:var(--crimson-600); color:white; border:none; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">📄 PDF</button>' +
+          '<button class="btn-delete" onclick="deleteRecord(\'' + r.id + '\')" title="Eliminar Registro" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--low); border:1px solid rgba(239,68,68,0.3); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold; transition:all 0.2s;">🗑️</button>' +
         '</td>' +
         '</tr>';
     }).join('');

@@ -1086,25 +1086,31 @@ body::after {
    RESPONSIVE
 ════════════════════════════════════════ */
 @media (max-width: 768px) {
-  .hero-header { padding: 36px 16px 0; }
-  .hero-title { font-size: 28px; }
+  .hero-header { padding: 20px 16px 0; }
+  .hero-title { font-size: 24px; }
   .hero-subtitle { font-size: 11px; }
-  .main-container { padding: 0 14px 60px; }
-  .solid-card { padding: 28px 20px; border-radius: var(--r-lg); }
-  .step-tracker { gap: 6px; padding: 10px 16px; }
-  .step-circle { width: 28px; height: 28px; font-size: 12px; }
+  .main-container { padding: 0 10px 40px; }
+  .solid-card { padding: 16px 14px; border-radius: var(--r-md); }
+  .step-tracker { gap: 4px; padding: 8px 12px; margin-bottom: 10px; }
+  .step-circle { width: 24px; height: 24px; font-size: 11px; }
   .step-name { font-size: 8px; }
   .step-line { display: none; }
-  .question-card { padding: 18px 16px; }
-  .q-text { font-size: 14px; }
-  .options-row { gap: 6px; }
-  .option-btn { padding: 10px 6px; }
-  .opt-num { width: 28px; height: 28px; font-size: 14px; }
+  
+  /* Optimize survey view spacing */
+  .participante-banner-mini { padding: 10px 12px; margin-bottom: 8px; }
+  .instruction-card-mini { display: none; } /* Hide on mobile to save space */
+  .progress-container { padding: 12px 14px; margin-bottom: 12px; }
+  
+  .question-card { padding: 16px 12px; margin-bottom: 12px; }
+  .q-text { font-size: 13px; margin-bottom: 12px; }
+  .options-row { gap: 4px; }
+  .option-btn { padding: 8px 4px; }
+  .opt-num { width: 24px; height: 24px; font-size: 12px; }
   .opt-label { font-size: 9px; }
   .info-cards { gap: 10px; }
-  .info-card { min-width: 120px; padding: 18px 12px; }
-  .dimension-header { padding: 18px; }
-  .dimension-number { font-size: 30px; }
+  .info-card { min-width: 120px; padding: 14px 10px; }
+  .dimension-header { padding: 14px; margin-bottom: 15px; }
+  .dimension-number { font-size: 24px; }
 }
 
 /* ════════════════════════════════════════

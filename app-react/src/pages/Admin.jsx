@@ -138,37 +138,75 @@ export default function Admin() {
       doc.text(`Puntaje Total: ${row.puntaje_total} / 36`, 130, 52);
       doc.text(`Nivel de Gobernanza: ${row.nivel_gobernanza}`, 130, 59);
       
-      const tableData = [
-        ['1. Acceso a la Información', row.q1 || 0, '6. Prevención de Corrupción', row.q6 || 0],
-        ['2. Presupuestos Abiertos', row.q2 || 0, '7. Canales de Denuncia', row.q7 || 0],
-        ['3. Apertura de Datos', row.q3 || 0, '8. Espacios de Diálogo', row.q8 || 0],
-        ['4. Control Social', row.q4 || 0, '9. Inclusión', row.q9 || 0],
-        ['5. Auditorías', row.q5 || 0, '10. Políticas Públicas', row.q10 || 0],
+      const QUESTIONS_TEXT = [
+        { dim: 'Transparencia', q: '¿La institución pone a disposición del público información sobre su presupuesto y actividades?' },
+        { dim: 'Transparencia', q: '¿La institución carga la información al sistema de Transparencia Institucional?' },
+        { dim: 'Transparencia', q: '¿Los ciudadanos pueden acceder fácilmente a información sobre proyectos institucionales?' },
+        { dim: 'Rendición de cuentas', q: '¿Se realizan audiencias públicas de rendición de cuentas al menos una vez al año?' },
+        { dim: 'Rendición de cuentas', q: '¿Las autoridades responden de manera clara y documentada a las peticiones de informes?' },
+        { dim: 'Rendición de cuentas', q: '¿Existen canales formales para que los ciudadanos presenten denuncias sobre el uso de recursos?' },
+        { dim: 'Participación ciudadana', q: '¿Se involucra a organizaciones sociales en la planificación de proyectos?' },
+        { dim: 'Participación ciudadana', q: '¿La institución toma en cuenta las sugerencias de la población en la toma de decisiones?' },
+        { dim: 'Participación ciudadana', q: '¿Existen comités de control social que supervisen la ejecución de obras?' },
+        { dim: 'Planificación', q: '¿La institución cuenta con un Plan Operativo Anual (POA) elaborado participativamente?' },
+        { dim: 'Planificación', q: '¿Se cumplen los plazos establecidos en la ejecución de los proyectos planificados?' },
+        { dim: 'Planificación', q: '¿Se realiza seguimiento y evaluación a los proyectos o programas?' }
       ];
-      
+
+      const tableData = QUESTIONS_TEXT.map((item, index) => {
+        const val = row[`q${index + 1}`] || 0;
+        let vote = 'No respondió';
+        if (val === 1) vote = 'Nunca';
+        else if (val === 2) vote = 'A veces';
+        else if (val === 3) vote = 'Siempre';
+        
+        return [
+          (index + 1).toString(),
+          item.dim,
+          item.q,
+          vote
+        ];
+      });
+
       autoTable(doc, {
         startY: 75,
-        head: [['Dimensión / Indicador', 'Ptos', 'Dimensión / Indicador', 'Ptos']],
+        head: [['Nº', 'Dimensión', 'Pregunta', 'Respuesta']],
         body: tableData,
         theme: 'grid',
         headStyles: { fillColor: [156, 26, 35] },
-        styles: { fontSize: 9 }
+        styles: { fontSize: 8 },
+        columnStyles: {
+          0: { cellWidth: 10 },
+          1: { cellWidth: 35 },
+          2: { cellWidth: 'auto' },
+          3: { cellWidth: 25, fontStyle: 'bold' }
+        }
       });
       
       let nextY = doc.lastAutoTable.finalY + 15;
       
+      const mapNPS = (val) => {
+        if (val === 1) return 'No';
+        if (val === 2) return 'Parcial';
+        if (val === 3) return 'Sí';
+        return 'No respondió';
+      };
+
       // Sector Educación
       doc.setFontSize(12); doc.setTextColor(156, 26, 35);
       doc.text('Sector Educación', 14, nextY);
       if (edu) {
         autoTable(doc, {
           startY: nextY + 3,
+          head: [['Componente', 'Pregunta', 'Respuesta']],
           body: [
-            ['1. Implementación de Políticas Educativas', edu.q1 || 0],
-            ['2. Transparencia y Participación Educativa', edu.q2 || 0]
+            ['Suficiencia de recursos humanos', '¿Cuenta personal técnico y administrativo suficiente para la gestión y apoyo a los servicios educativos en su jurisdicción?', mapNPS(edu.q1)],
+            ['Suficiencia de recursos humanos', '¿Cuenta con suficientes maestros para atender la demanda educativa en su jurisdicción?', mapNPS(edu.q2)]
           ],
           theme: 'grid',
-          styles: { fontSize: 9 }
+          headStyles: { fillColor: [156, 26, 35] },
+          styles: { fontSize: 8 },
+          columnStyles: { 0: { cellWidth: 35 }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 25, fontStyle: 'bold' } }
         });
         nextY = doc.lastAutoTable.finalY + 15;
       } else {
@@ -184,14 +222,17 @@ export default function Admin() {
       if (dep) {
         autoTable(doc, {
           startY: nextY + 3,
+          head: [['Componente', 'Pregunta', 'Respuesta']],
           body: [
-            ['1. Acceso a la Información Deportiva', dep.q1 || 0],
-            ['2. Rendición de Cuentas Deportiva', dep.q2 || 0],
-            ['3. Participación Ciudadana Deportiva', dep.q3 || 0],
-            ['4. Planificación Estratégica Deportiva', dep.q4 || 0]
+            ['Instancia de gestión deportiva', '¿La ETA cuenta con una unidad o responsable institucional de deportes?', mapNPS(dep.q1)],
+            ['Programas deportivos', '¿Existen programas deportivos en la ETA, para la población local?', mapNPS(dep.q2)],
+            ['Infraestructura deportiva', '¿La infraestructura deportiva de la ETA es suficiente, adecuada y accesible?', mapNPS(dep.q3)],
+            ['Personal técnico / entrenadores', '¿Cuenta con personal técnico y/o entrenadores capacitados para implementar programas deportivos?', mapNPS(dep.q4)]
           ],
           theme: 'grid',
-          styles: { fontSize: 9 }
+          headStyles: { fillColor: [156, 26, 35] },
+          styles: { fontSize: 8 },
+          columnStyles: { 0: { cellWidth: 35 }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 25, fontStyle: 'bold' } }
         });
         nextY = doc.lastAutoTable.finalY + 15;
       } else {
@@ -207,14 +248,15 @@ export default function Admin() {
       if (cul) {
         autoTable(doc, {
           startY: nextY + 3,
+          head: [['Dimensión', 'Pregunta', 'Respuesta (Texto)', 'Potencial Turístico']],
           body: [
-            ['Saberes Ancestrales', cul.saberes_texto || '—'],
-            ['Potencial Saberes', cul.saberes_pot || '—'],
-            ['Costumbres/Tradiciones', cul.costumbres_texto || '—'],
-            ['Potencial Costumbres', cul.costumbres_pot || '—']
+            ['Saberes y conocimientos ancestrales', '¿Qué saberes o conocimientos ancestrales se practican en la ETA?', cul.saberes_texto || '—', cul.saberes_pot || '—'],
+            ['Costumbres y tradiciones', '¿Qué costumbres, festividades y/o rituales se practican actualmente?', cul.costumbres_texto || '—', cul.costumbres_pot || '—']
           ],
           theme: 'grid',
-          styles: { fontSize: 9 }
+          headStyles: { fillColor: [156, 26, 35] },
+          styles: { fontSize: 8 },
+          columnStyles: { 0: { cellWidth: 35 }, 1: { cellWidth: 50 }, 2: { cellWidth: 'auto' }, 3: { cellWidth: 30, fontStyle: 'bold' } }
         });
       } else {
         doc.setFontSize(10); doc.setTextColor(100, 100, 100);

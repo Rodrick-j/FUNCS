@@ -126,7 +126,7 @@ CREATE POLICY auth_select_deportes ON respuestas_deportes FOR SELECT USING (auth
 CREATE POLICY auth_select_cultura ON respuestas_cultura FOR SELECT USING (auth.role() = 'authenticated');
 
 -- =============================================
--- HABILITAR REALTIME
+-- HABILITAR REALTIME  
 -- =============================================
 -- Envolvemos en un bloque DO para que no falle si la tabla ya está en la publicación (Error 42710)
 DO $$

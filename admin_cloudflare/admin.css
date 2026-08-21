@@ -74,9 +74,6 @@ body {
   min-height: 100vh; font-size: 14px; line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-  min-height: 100vh; font-size: 14px; line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
 
 /* ════════════════════════════════════════
    LOGIN SCREEN
@@ -588,7 +585,7 @@ body {
 .table-count { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 .table-wrap { overflow-x: auto; }
 .resp-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px; }
-.resp-table th, .resp-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.resp-table th, .resp-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--text-primary); }
 .resp-table th {
   background: rgba(255,255,255,0.6); backdrop-filter: blur(4px);
   color: var(--crimson-800); font-weight: 700; font-size: 11px;
@@ -695,7 +692,7 @@ body {
   padding: 12px; margin-bottom: 12px;
   display: flex; align-items: center; justify-content: space-around;
 }
-.print-interp-card { display: none; }
+.print-interp-card { display: block; margin-top: 15px; }
 
 /* Score Ring */
 .score-ring-container { position: relative; width: 160px; height: 160px; margin: 0 auto 20px; }
@@ -745,10 +742,10 @@ body {
    PRINT
 ════════════════════════════════════════ */
 @media print {
-  @page { margin: 12mm; size: A4; }
-  body { background: white !important; font-size: 11px; }
+  @page { margin: 10mm; size: A4; }
+  body { background: white !important; font-size: 10px; }
   .sidebar, .dash-header, .dash-actions, .db-banner,
-  .print-actions, .nav-item, .print-interp-card { display: none !important; }
+  .print-actions, .nav-item { display: none !important; }
   .dash-main { margin: 0 !important; padding: 0 !important; }
   .print-modal { position: static !important; background: transparent !important; z-index: auto !important; padding: 0 !important; display: block; overflow: visible; }
   .print-modal-content { max-width: 100% !important; box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }

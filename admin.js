@@ -262,47 +262,7 @@
     renderSecStats();
   }
 
-  // ── KPIs y Gráficos ──
-  let chartInstance = null;
-  
-  function renderChart(high, mid, low) {
-    const ctx = $('gobernanzaChart');
-    if (!ctx) return;
-    
-    if (chartInstance) {
-      chartInstance.data.datasets[0].data = [high, mid, low];
-      chartInstance.update();
-      return;
-    }
-
-    if (window.Chart) {
-      chartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels: ['Gobernanza Alta', 'Gobernanza Media', 'Gobernanza Baja'],
-          datasets: [{
-            data: [high, mid, low],
-            backgroundColor: ['#34d399', '#fbbf24', '#f87171'],
-            borderWidth: 0,
-            hoverOffset: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '75%',
-          plugins: {
-            legend: { 
-              position: 'bottom', 
-              labels: { color: '#cbd5e1', padding: 20, font: { family: 'Inter', size: 12, weight: '500' } } 
-            }
-          },
-          animation: { animateScale: true, animateRotate: true, duration: 1200, easing: 'easeOutQuart' }
-        }
-      });
-    }
-  }
-
+  // ── KPIs ──
   function renderKPIs() {
     const total = filteredData.length;
     const high  = filteredData.filter(r => r.nivel_gobernanza === 'Alta').length;
@@ -312,8 +272,6 @@
     animateNum('kpiHigh',  high);
     animateNum('kpiMid',   mid);
     animateNum('kpiLow',   low);
-    
-    renderChart(high, mid, low);
   }
 
   function animateNum(id, target) {
@@ -330,7 +288,7 @@
   // ── Promedio por dimensión ──
   function renderDimAvg() {
     if (filteredData.length === 0) {
-      ['avgScore0','avgScore1','avgScore2','avgScore3'].forEach(id => { const el=$(id); if(el) el.textContent='0%'; });
+      ['avgScore0','avgScore1','avgScore2','avgScore3'].forEach(id => { const el=$(id); if(el) el.textContent='—'; });
       return;
     }
     const dimFields = [['q1','q2','q3'],['q4','q5','q6'],['q7','q8','q9'],['q10','q11','q12']];
@@ -341,8 +299,8 @@
       const pct = (avg / 9) * 100;
       setTimeout(function() {
         const bar = $('avgBar' + i); if(bar) bar.style.width = pct + '%';
-        const sc  = $('avgScore' + i); if(sc) sc.textContent = Math.round(pct) + '%';
-      }, 300 + (i * 100)); // Animación escalonada
+        const sc  = $('avgScore' + i); if(sc) sc.textContent = avg.toFixed(1) + '/9';
+      }, 300);
     });
   }
 
@@ -368,12 +326,12 @@
         '<td><strong>' + escapeHtml(r.nombre || '—') + '</strong></td>' +
         '<td title="' + escapeHtml(r.secretaria || '') + '">' + escapeHtml(secShort) + '</td>' +
         '<td>' + escapeHtml(r.cargo || '—') + '</td>' +
-        '<td><strong style="color:var(--crimson)">' + (r.puntaje_total || '—') + '</strong></td>' +
+        '<td><strong style="color:var(--crimson-600)">' + (r.puntaje_total || '—') + '</strong></td>' +
         '<td><span class="' + nivelClass + '">' + (r.nivel_gobernanza || '—') + '</span></td>' +
         '<td>' + fecha + '</td>' +
         '<td style="display:flex; gap:8px;">' +
-          '<button class="btn-pdf" onclick="downloadPDF(' + i + ')" title="Descargar PDF" style="cursor:pointer; background:var(--crimson); color:white; border:none; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">📄 PDF</button>' +
-          '<button class="btn-delete" onclick="deleteRecord(\'' + r.id + '\')" title="Eliminar Registro" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--danger); border:1px solid rgba(239,68,68,0.3); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold; transition:all 0.2s;">🗑️</button>' +
+          '<button class="btn-pdf" onclick="downloadPDF(' + i + ')" title="Descargar PDF" style="cursor:pointer; background:var(--crimson-600); color:white; border:none; padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold;">📄 PDF</button>' +
+          '<button class="btn-delete" onclick="deleteRecord(\'' + r.id + '\')" title="Eliminar Registro" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--low); border:1px solid rgba(239,68,68,0.3); padding:5px 10px; border-radius:4px; font-size:11px; font-weight:bold; transition:all 0.2s;">🗑️</button>' +
         '</td>' +
         '</tr>';
     }).join('');
