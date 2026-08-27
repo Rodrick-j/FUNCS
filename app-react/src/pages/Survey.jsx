@@ -88,15 +88,16 @@ export default function Survey() {
         // Verificar en la BD si el nombre ya existe
         const { data, error } = await supabaseClient
           .from('registros')
-          .select('nombre')
-          .ilike('nombre', fullName)
+          .select('nombres, apellidos')
+          .ilike('nombres', nombres.trim())
+          .ilike('apellidos', apellidos.trim())
           .limit(1);
           
         if (error) {
           console.error("Error validando nombre:", error);
           // Si falla la red o BD, podríamos dejarlo pasar o bloquearlo.
         } else if (data && data.length > 0) {
-          alert(`El participante "${data[0].nombre}" ya ha completado la encuesta anteriormente. Un mismo usuario no puede responder dos veces.`);
+          alert(`El participante "${data[0].nombres} ${data[0].apellidos}" ya ha completado la encuesta anteriormente. Un mismo usuario no puede responder dos veces.`);
           return;
         }
       } catch (err) {
@@ -136,7 +137,14 @@ export default function Survey() {
 
         const { error: regError } = await supabaseClient
           .from('registros')
-          .insert([{ id: newId, nombre: nombres + ' ' + apellidos, secretaria: secretaria, cargo: `${cargo} (Ítem: ${numeroItem})` }]);
+          .insert([{ 
+            id: newId, 
+            nombres: nombres.trim(), 
+            apellidos: apellidos.trim(), 
+            secretaria: secretaria, 
+            cargo: cargo.trim(),
+            numero_item: numeroItem.trim()
+          }]);
           
         if (regError) throw regError;
         const regId = newId;

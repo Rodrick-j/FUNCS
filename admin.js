@@ -427,7 +427,7 @@
     levelBadge.textContent = level;
     scoreDesc.textContent = desc;
 
-    // Poblar Tabla de Respuestas
+    // Poblar Tabla de Respuestas 
     let tbody = '';
     for (let i = 1; i <= 12; i++) {
       const val = parseInt(r['q'+i]) || 0;
@@ -525,8 +525,7 @@
     renderSecStats();
     renderDimAvg();
   }
-
-  // ── Exportar CSV ──
+// ── Exportar CSV ──
   function exportCSV() {
     if (filteredData.length === 0) { alert('No hay datos para exportar.'); return; }
 

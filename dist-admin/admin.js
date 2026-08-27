@@ -14,7 +14,7 @@
   // Credenciales por defecto: admin / GadOruro2026#
   // Para cambiarlas: calcular SHA-256 del nuevo password y actualizar ADMIN_PASS_HASH
   const ADMIN_USER      = 'admin';
-  const ADMIN_PASS_HASH = 'a66764e3bb4320b5d0bc26bfa91c874cdd118e4fbb96e7ffb7b40e892ee0fb33'; // GadOruro2026#
+  const ADMIN_PASS_HASH = 'a66764e3bb4320b5d0bc26bfa91c874cdd118e4fbb96e7ffb7b40e892ee0fb33'; // GadorOruro2026#                                                                                                                                                                                                                                                                                                                                                                                                                   
 
   // ── Seguridad: Rate Limiting en cliente ──
   const MAX_ATTEMPTS  = 5;

@@ -9,9 +9,22 @@ import autoTable from 'jspdf-autotable';
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 export default function Admin() {
+  const QUESTIONS_TEXT = [
+    { dim: 'Transparencia', q: '¿La institución pone a disposición del público información sobre su presupuesto y actividades?' },
+    { dim: 'Transparencia', q: '¿La institución carga la información al sistema de Transparencia Institucional?' },
+    { dim: 'Transparencia', q: '¿Los ciudadanos pueden acceder fácilmente a información sobre proyectos institucionales?' },
+    { dim: 'Rendición de cuentas', q: '¿Se realizan audiencias públicas de rendición de cuentas al menos una vez al año?' },
+    { dim: 'Rendición de cuentas', q: '¿Las autoridades responden de manera clara y documentada a las peticiones de informes?' },
+    { dim: 'Rendición de cuentas', q: '¿Existen canales formales para que los ciudadanos presenten denuncias sobre el uso de recursos?' },
+    { dim: 'Participación ciudadana', q: '¿Se involucra a organizaciones sociales en la planificación de proyectos?' },
+    { dim: 'Participación ciudadana', q: '¿La institución toma en cuenta las sugerencias de la población en la toma de decisiones?' },
+    { dim: 'Participación ciudadana', q: '¿Existen comités de control social que supervisen la ejecución de obras?' },
+    { dim: 'Planificación', q: '¿La institución cuenta con un Plan Operativo Anual (POA) elaborado participativamente?' },
+    { dim: 'Planificación', q: '¿Se cumplen los plazos establecidos en la ejecución de los proyectos planificados?' },
+    { dim: 'Planificación', q: '¿Se realiza seguimiento y evaluación a los proyectos o programas?' }
+  ];
+
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [activeSection, setActiveSection] = useState('resumen');
   
@@ -22,6 +35,11 @@ export default function Admin() {
   // Filters state
   const [filterSec, setFilterSec] = useState('');
   const [filterNivel, setFilterNivel] = useState('');
+
+  // Detail modal state
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [detailData, setDetailData] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const ADMIN_USER = 'admin';
   const ADMIN_PASS_HASH = 'a66764e3bb4320b5d0bc26bfa91c874cdd118e4fbb96e7ffb7b40e892ee0fb33';
@@ -82,6 +100,30 @@ export default function Admin() {
     }
   };
 
+  const openDetailModal = async (row) => {
+    setDetailLoading(true);
+    setDetailModalOpen(true);
+    try {
+      let extraData = { edu: null, dep: null, cul: null };
+      const { data: resData } = await supabaseClient.from('respuestas').select('registro_id').eq('id', row.id).single();
+      if (resData?.registro_id) {
+        const [resEdu, resDep, resCul] = await Promise.all([
+          supabaseClient.from('respuestas_educacion').select('*').eq('registro_id', resData.registro_id).maybeSingle(),
+          supabaseClient.from('respuestas_deportes').select('*').eq('registro_id', resData.registro_id).maybeSingle(),
+          supabaseClient.from('respuestas_cultura').select('*').eq('registro_id', resData.registro_id).maybeSingle()
+        ]);
+        extraData.edu = resEdu?.data || null;
+        extraData.dep = resDep?.data || null;
+        extraData.cul = resCul?.data || null;
+      }
+      setDetailData({ ...row, ...extraData });
+    } catch (err) {
+      console.warn('Error fetching details', err);
+      setDetailData(row);
+    }
+    setDetailLoading(false);
+  };
+
   const downloadPDF = async (row) => {
     try {
       // Intentar obtener los datos extras
@@ -128,31 +170,16 @@ export default function Admin() {
       doc.setFontSize(11);
       doc.setTextColor(50, 50, 50);
       doc.text(`Fecha: ${new Date(row.created_at).toLocaleDateString('es-BO')}`, 14, 45);
-      doc.text(`Encuestado: ${row.nombre || '—'}`, 14, 52);
+      doc.text(`Encuestado: ${row.nombres || ''} ${row.apellidos || ''}`, 14, 52);
       doc.text(`Secretaría: ${row.secretaria || '—'}`, 14, 59);
-      doc.text(`Cargo: ${row.cargo || '—'}`, 14, 66);
+      doc.text(`Cargo: ${row.cargo || '—'} (Ítem: ${row.numero_item || '—'})`, 14, 66);
       
       // Totals
       doc.setFontSize(12);
       doc.setTextColor(156, 26, 35);
-      doc.text(`Puntaje Total: ${row.puntaje_total} / 36`, 130, 52);
-      doc.text(`Nivel de Gobernanza: ${row.nivel_gobernanza}`, 130, 59);
+      doc.text(`Puntaje Total: ${row.puntaje_total ?? 0} / 36`, 130, 52);
+      doc.text(`Nivel de Gobernanza: ${row.nivel_gobernanza || 'No asignado'}`, 130, 59);
       
-      const QUESTIONS_TEXT = [
-        { dim: 'Transparencia', q: '¿La institución pone a disposición del público información sobre su presupuesto y actividades?' },
-        { dim: 'Transparencia', q: '¿La institución carga la información al sistema de Transparencia Institucional?' },
-        { dim: 'Transparencia', q: '¿Los ciudadanos pueden acceder fácilmente a información sobre proyectos institucionales?' },
-        { dim: 'Rendición de cuentas', q: '¿Se realizan audiencias públicas de rendición de cuentas al menos una vez al año?' },
-        { dim: 'Rendición de cuentas', q: '¿Las autoridades responden de manera clara y documentada a las peticiones de informes?' },
-        { dim: 'Rendición de cuentas', q: '¿Existen canales formales para que los ciudadanos presenten denuncias sobre el uso de recursos?' },
-        { dim: 'Participación ciudadana', q: '¿Se involucra a organizaciones sociales en la planificación de proyectos?' },
-        { dim: 'Participación ciudadana', q: '¿La institución toma en cuenta las sugerencias de la población en la toma de decisiones?' },
-        { dim: 'Participación ciudadana', q: '¿Existen comités de control social que supervisen la ejecución de obras?' },
-        { dim: 'Planificación', q: '¿La institución cuenta con un Plan Operativo Anual (POA) elaborado participativamente?' },
-        { dim: 'Planificación', q: '¿Se cumplen los plazos establecidos en la ejecución de los proyectos planificados?' },
-        { dim: 'Planificación', q: '¿Se realiza seguimiento y evaluación a los proyectos o programas?' }
-      ];
-
       const tableData = QUESTIONS_TEXT.map((item, index) => {
         const val = row[`q${index + 1}`] || 0;
         let vote = 'No respondió';
@@ -198,10 +225,10 @@ export default function Admin() {
       if (edu) {
         autoTable(doc, {
           startY: nextY + 3,
-          head: [['Componente', 'Pregunta', 'Respuesta']],
+          head: [['Dimensión', 'Pregunta', 'Respuesta']],
           body: [
-            ['Suficiencia de recursos humanos', '¿Cuenta personal técnico y administrativo suficiente para la gestión y apoyo a los servicios educativos en su jurisdicción?', mapNPS(edu.q1)],
-            ['Suficiencia de recursos humanos', '¿Cuenta con suficientes maestros para atender la demanda educativa en su jurisdicción?', mapNPS(edu.q2)]
+            ['Educación y Salud', '¿Existen planes, programas o proyectos relacionados con la temática de despatriarcalización en Educación?', mapNPS(edu.q1)],
+            ['Educación y Salud', '¿Existen planes, programas o proyectos relacionados con la temática de despatriarcalización en Salud?', mapNPS(edu.q2)]
           ],
           theme: 'grid',
           headStyles: { fillColor: [156, 26, 35] },
@@ -222,12 +249,12 @@ export default function Admin() {
       if (dep) {
         autoTable(doc, {
           startY: nextY + 3,
-          head: [['Componente', 'Pregunta', 'Respuesta']],
+          head: [['Dimensión', 'Pregunta', 'Respuesta']],
           body: [
-            ['Instancia de gestión deportiva', '¿La ETA cuenta con una unidad o responsable institucional de deportes?', mapNPS(dep.q1)],
-            ['Programas deportivos', '¿Existen programas deportivos en la ETA, para la población local?', mapNPS(dep.q2)],
-            ['Infraestructura deportiva', '¿La infraestructura deportiva de la ETA es suficiente, adecuada y accesible?', mapNPS(dep.q3)],
-            ['Personal técnico / entrenadores', '¿Cuenta con personal técnico y/o entrenadores capacitados para implementar programas deportivos?', mapNPS(dep.q4)]
+            ['Desarrollo Productivo', '¿Existen políticas, planes o programas de fomento a la producción con enfoque de género?', mapNPS(dep.q1)],
+            ['Desarrollo Productivo', '¿Se promueve la participación de mujeres en proyectos productivos?', mapNPS(dep.q2)],
+            ['Desarrollo Productivo', '¿Se apoya a emprendimientos liderados por mujeres?', mapNPS(dep.q3)],
+            ['Desarrollo Productivo', '¿Existen programas de capacitación técnica para mujeres?', mapNPS(dep.q4)]
           ],
           theme: 'grid',
           headStyles: { fillColor: [156, 26, 35] },
@@ -244,26 +271,26 @@ export default function Admin() {
       // Sector Cultura
       if (nextY > 250) { doc.addPage(); nextY = 20; }
       doc.setFontSize(12); doc.setTextColor(156, 26, 35);
-      doc.text('Sector Culturas', 14, nextY);
+      doc.text('Sector Culturas y Saberes', 14, nextY);
       if (cul) {
         autoTable(doc, {
           startY: nextY + 3,
           head: [['Dimensión', 'Pregunta', 'Respuesta (Texto)', 'Potencial Turístico']],
           body: [
-            ['Saberes y conocimientos ancestrales', '¿Qué saberes o conocimientos ancestrales se practican en la ETA?', cul.saberes_texto || '—', cul.saberes_pot || '—'],
-            ['Costumbres y tradiciones', '¿Qué costumbres, festividades y/o rituales se practican actualmente?', cul.costumbres_texto || '—', cul.costumbres_pot || '—']
+            ['Saberes y conocimientos ancestrales', '¿Qué saberes o conocimientos ancestrales se practican en la ETA?', cul.saberes_texto || 'No respondió', cul.saberes_pot || 'N/A'],
+            ['Costumbres y tradiciones', '¿Qué costumbres, festividades y/o rituales se practican actualmente?', cul.costumbres_texto || 'No respondió', cul.costumbres_pot || 'N/A']
           ],
           theme: 'grid',
           headStyles: { fillColor: [156, 26, 35] },
           styles: { fontSize: 8 },
-          columnStyles: { 0: { cellWidth: 35 }, 1: { cellWidth: 50 }, 2: { cellWidth: 'auto' }, 3: { cellWidth: 30, fontStyle: 'bold' } }
+          columnStyles: { 0: { cellWidth: 35 }, 1: { cellWidth: 45 }, 2: { cellWidth: 'auto' }, 3: { cellWidth: 25, fontStyle: 'bold' } }
         });
       } else {
         doc.setFontSize(10); doc.setTextColor(100, 100, 100);
         doc.text('El encuestado no llenó esta sección.', 14, nextY + 6);
       }
       
-      doc.save(`Encuesta_Gobernanza_${row.nombre?.substring(0,10) || 'Registro'}.pdf`);
+      doc.save(`Encuesta_Gobernanza_${row.nombres ? row.nombres.replace(/\s+/g, '') : 'Registro'}.pdf`);
     } catch (e) {
       console.error(e);
       alert('Error generando PDF. Asegúrese de estar en un entorno seguro o tener las librerías cargadas.');
@@ -503,9 +530,11 @@ export default function Admin() {
                     <thead>
                       <tr>
                         <th>#</th>
-                        <th>Nombre</th>
+                        <th>Nombres</th>
+                        <th>Apellidos</th>
                         <th>Secretaría</th>
                         <th>Cargo</th>
+                        <th>Ítem</th>
                         <th>Puntaje</th>
                         <th>Nivel</th>
                         <th>Acciones</th>
@@ -517,12 +546,15 @@ export default function Admin() {
                         filteredData.map((row, idx) => (
                           <tr key={row.id || idx}>
                             <td>{idx + 1}</td>
-                            <td><strong>{row.nombre}</strong></td>
+                            <td><strong>{row.nombres}</strong></td>
+                            <td><strong>{row.apellidos}</strong></td>
                             <td title={row.secretaria}>{row.secretaria?.substring(0,35) + (row.secretaria?.length > 35 ? '...' : '')}</td>
                             <td>{row.cargo}</td>
+                            <td>{row.numero_item}</td>
                             <td><strong style={{color: 'var(--crimson-400)'}}>{row.puntaje_total}</strong></td>
                             <td><span className={`nivel-badge nivel-${row.nivel_gobernanza || 'Baja'}`}>{row.nivel_gobernanza || '—'}</span></td>
                             <td style={{ display: 'flex', gap: '8px' }}>
+                              <button onClick={() => openDetailModal(row)} style={{ cursor: 'pointer', background: 'var(--gold-500)', color: 'white', border: 'none', padding: '6px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>👁️ Detalle</button>
                               <button onClick={() => downloadPDF(row)} style={{ cursor: 'pointer', background: 'var(--crimson-600)', color: 'white', border: 'none', padding: '6px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>📄 PDF</button>
                               <button onClick={() => deleteRecord(row.id)} style={{ cursor: 'pointer', background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', padding: '6px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold' }}>🗑️</button>
                             </td>
@@ -537,6 +569,89 @@ export default function Admin() {
           )}
         </main>
       </div>
+
+      {detailModalOpen && (
+        <div className="login-overlay" style={{ display: 'flex', zIndex: 9999 }}>
+          <div className="login-card" style={{ maxWidth: '800px', maxHeight: '90vh', overflowY: 'auto', padding: '30px' }}>
+            {detailLoading ? (
+              <p style={{ textAlign: 'center', color: 'var(--text-muted)' }}>Cargando detalles...</p>
+            ) : detailData ? (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                  <h2 className="login-title" style={{ fontSize: '22px' }}>Detalles de Encuesta</h2>
+                  <button onClick={() => setDetailModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: 'var(--text-muted)' }}>&times;</button>
+                </div>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '30px', padding: '15px', background: 'var(--bg-subtle)', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
+                  <div><strong>Nombre:</strong> {detailData.nombres} {detailData.apellidos}</div>
+                  <div><strong>Secretaría:</strong> {detailData.secretaria}</div>
+                  <div><strong>Cargo:</strong> {detailData.cargo}</div>
+                  <div><strong>Ítem:</strong> {detailData.numero_item}</div>
+                  <div><strong>Puntaje:</strong> <span style={{color: 'var(--crimson-500)', fontWeight: 'bold'}}>{detailData.puntaje_total}</span></div>
+                  <div><strong>Nivel:</strong> {detailData.nivel_gobernanza}</div>
+                </div>
+
+                <h3 style={{ color: 'var(--crimson-700)', marginBottom: '10px' }}>Respuestas de Gobernanza</h3>
+                <div style={{ maxHeight: '300px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', marginBottom: '30px' }}>
+                  <table className="resp-table" style={{ margin: 0 }}>
+                    <thead><tr><th style={{width: '60px'}}>#</th><th>Pregunta</th><th style={{width: '120px', textAlign: 'center'}}>Respuesta</th></tr></thead>
+                    <tbody>
+                      {QUESTIONS_TEXT.map((qt, i) => {
+                        const val = detailData[`q${i+1}`];
+                        let text = 'No respondió';
+                        let color = 'var(--text-muted)';
+                        let bg = 'transparent';
+                        if(val === 1) { text = 'Nunca'; color = 'var(--low)'; bg = 'var(--low-bg)'; }
+                        else if(val === 2) { text = 'A veces'; color = 'var(--gold-600)'; bg = 'var(--gold-subtle)'; }
+                        else if(val === 3) { text = 'Siempre'; color = 'var(--high)'; bg = 'var(--high-bg)'; }
+                        return (
+                          <tr key={i}>
+                            <td>P{i+1}</td>
+                            <td>
+                              <strong style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{qt.dim}</strong>
+                              <div style={{ fontSize: '12px', color: 'var(--text-primary)', marginTop: '2px' }}>{qt.q}</div>
+                            </td>
+                            <td style={{textAlign: 'center'}}>
+                              <span style={{ backgroundColor: bg, color: color, padding: '4px 8px', borderRadius: '4px', fontWeight: 'bold', fontSize: '11px' }}>{text}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {detailData.edu && (
+                  <>
+                    <h3 style={{ color: 'var(--crimson-700)', marginBottom: '10px' }}>Educación</h3>
+                    <table className="resp-table" style={{ marginBottom: '30px' }}>
+                      <tbody>
+                        <tr><td>Q1</td><td>{detailData.edu.q1 === 1 ? 'Nunca' : detailData.edu.q1 === 2 ? 'A veces' : detailData.edu.q1 === 3 ? 'Siempre' : 'No'}</td></tr>
+                        <tr><td>Q2</td><td>{detailData.edu.q2 === 1 ? 'Nunca' : detailData.edu.q2 === 2 ? 'A veces' : detailData.edu.q2 === 3 ? 'Siempre' : 'No'}</td></tr>
+                      </tbody>
+                    </table>
+                  </>
+                )}
+
+                {detailData.cul && (
+                  <>
+                    <h3 style={{ color: 'var(--crimson-700)', marginBottom: '10px' }}>Culturas y Saberes</h3>
+                    <div style={{ background: 'var(--bg-subtle)', padding: '15px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
+                      <p style={{ marginBottom: '5px' }}><strong>Saberes Ancestrales:</strong></p>
+                      <p style={{ whiteSpace: 'pre-wrap', marginBottom: '10px', fontSize: '13px' }}>{detailData.cul.saberes_texto || 'No respondió'}</p>
+                      <p style={{ marginBottom: '15px' }}><em>Potencial: {detailData.cul.saberes_pot || 'N/A'}</em></p>
+                      
+                      <p style={{ marginBottom: '5px' }}><strong>Costumbres y Tradiciones:</strong></p>
+                      <p style={{ whiteSpace: 'pre-wrap', marginBottom: '10px', fontSize: '13px' }}>{detailData.cul.costumbres_texto || 'No respondió'}</p>
+                      <p><em>Potencial: {detailData.cul.costumbres_pot || 'N/A'}</em></p>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
